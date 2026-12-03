@@ -3,4 +3,6 @@
 
 @media(max-width:600px){.public th,.public td{padding:12px 9px}.public th{font-size:10px}.public td{font-size:13px}}
 .sidebar{overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}.sidebar>*{flex-shrink:0}
+.production-status{padding:20px;border:1px solid var(--border);border-radius:12px;background:var(--bg);margin:0 0 24px}.production-status h3{margin-bottom:8px}.production-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0 12px}.stage-step{padding:12px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--muted);font-size:12px;text-align:center;line-height:1.5;white-space:normal}.stage-step.current{background:var(--soft);border-color:var(--accent);color:var(--text);font-weight:700}.stage-step.completed{border-color:var(--green);color:var(--green)}button.stage-step:hover{border-color:var(--accent)}@media(max-width:600px){.production-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.production-status{padding:16px}}
+.catalog-folders{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}.product .price{font-size:23px}
 
