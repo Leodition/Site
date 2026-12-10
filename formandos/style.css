@@ -169,3 +169,6 @@ button:disabled{cursor:default}
 
 .class-video summary{cursor:pointer;font-size:1rem;font-weight:700;padding:14px 0;color:var(--accent)}
 .class-video[open] summary{margin-bottom:10px}
+
+.copyright{text-decoration:none}.copyright:hover{text-decoration:underline}
+@media(max-width:430px){footer>.copyright{flex-basis:100%}}

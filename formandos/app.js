@@ -7,7 +7,6 @@ const labels = { 'com-nome': 'Com nome', 'sem-nome': 'Sem nome' };
 let classView;
 let activeRoute = {screen:'home'};
 const classCache = new Map();
-let extrasCache;
 let navigationToken = 0;
 
 function element(tag, content, className) {
@@ -171,10 +170,6 @@ function showClass() {
   }
   search.oninput = render;
   render();
-  const extras = element('section', '', 'extras-section');
-  extras.append(element('h3', 'Edições extras e bastidores'),
-    element('p', 'Outras versões, montagens e registros das turmas.'),
-    button('Ver edições extras e bastidores', () => navigate({screen:'extras',turma})));
   const content = [
     element('div', '', 'toolbar'), heading('Turma ' + turma),
     element('p', 'Encontre seu nome para abrir e baixar apenas suas imagens.'),
@@ -194,22 +189,9 @@ function showClass() {
     section.addEventListener('toggle', () => { if (!section.open) video.pause(); });
     content.push(section);
   }
-  content.push(element('h3', 'Alunos da turma'), search, count, list, extras);
+  content.push(element('h3', 'Alunos da turma'), search, count, list);
   display(...content);
 }
-function showExtras(trigger) {
-  return async result => {
-    const status = statusMessage();
-    const cards = element('div', '', 'cards');
-    result.photos.forEach(({id, extension}, index) => cards.append(photoCard('/extras/' + id,
-      'Edição extra ' + (index + 1), 'formandos-extra-' + id + '.' + extension, status)));
-    const back = button('Voltar', goBack);
-    display(heading('Edições extras e bastidores'), back,
-      element('p', 'Outras versões, montagens e registros das turmas.'), status,
-      result.photos.length ? cards : element('p', 'As edições extras aparecem aqui assim que forem publicadas.'));
-  };
-}
-
 function showAllPhotos() {
   const {turma,result} = classView;
   const status = statusMessage();
@@ -251,7 +233,7 @@ const historyMarker = 'formandos-2026-v2';
 function routeFromLocation() {
   const params = new URLSearchParams(location.hash.slice(1));
   const turma = params.get('turma');
-  if (params.get('vista') === 'extras') return {screen:'extras',...(['91','92','93'].includes(turma)?{turma}:{})};
+  if (params.get('vista') === 'extras') return {screen:'home'};
   if (!['91','92','93'].includes(turma)) return {screen:'home'};
   if (params.get('aluno')) return {screen:'student',turma,aluno:params.get('aluno')};
   return {screen:params.get('fotos') === 'todas' ? 'all' : 'class',turma};
@@ -261,7 +243,6 @@ function routeURL(route) {
   if (route.turma) params.set('turma',route.turma);
   if (route.screen === 'student') params.set('aluno',route.aluno);
   if (route.screen === 'all') params.set('fotos','todas');
-  if (route.screen === 'extras') params.set('vista','extras');
   return location.pathname + location.search + (params.size ? '#' + params.toString() : '');
 }
 function snapshot() {
@@ -291,15 +272,8 @@ async function renderRoute(route,state={}) {
   activeRoute = route;
   $('message').textContent = '';
   try {
-    if (route.screen === 'home') {
+    if (route.screen === 'home' || route.screen === 'extras') {
       returnHome();
-    } else if (route.screen === 'extras') {
-      if (!extrasCache) {
-        if (!loading.open) loading.showModal();
-        extrasCache = await (await request('/extras')).json();
-      }
-      if (token !== navigationToken) return;
-      await showExtras()(extrasCache);
     } else {
       let result = classCache.get(route.turma);
       if (!result) {
@@ -354,8 +328,8 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 document.querySelectorAll('[data-class]').forEach(control=>{
   control.addEventListener('click',()=>navigate({screen:'class',turma:control.dataset.class}));
 });
-$('extrasButton').onclick = ()=>navigate({screen:'extras'});
-const initialState = history.state?.portal === historyMarker ? history.state
+let initialState = history.state?.portal === historyMarker ? history.state
   : {portal:historyMarker,depth:0,route:routeFromLocation(),scrollY:0};
+if (initialState.route.screen === 'extras') initialState = {...initialState,route:{screen:'home'}};
 history.replaceState(initialState,'',routeURL(initialState.route));
 renderRoute(initialState.route,initialState);
