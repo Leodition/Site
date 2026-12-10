@@ -181,7 +181,7 @@ function showClass() {
   ];
   content[0].append(button('Voltar às turmas', returnHome));
   if (result.video) {
-    const section = element('section', '', 'class-video');
+    const section = element('details', '', 'class-video');
     const video = element('video');
     video.controls = true;
     video.preload = 'none';
@@ -189,7 +189,8 @@ function showClass() {
     video.src = api + '/galerias/' + turma + '/video';
     const link = element('a', 'Baixar vídeo da turma', 'secondary');
     link.href = video.src + '?download=1';
-    section.append(element('h3', 'Vídeo da turma'), video, link);
+    section.append(element('summary', 'Assistir ao vídeo da turma'), video, link);
+    section.addEventListener('toggle', () => { if (!section.open) video.pause(); });
     content.push(section);
   }
   content.push(element('h3', 'Alunos da turma'), search, count, list, extras);
