@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://abclva.leodition.com.br; img-src 'self' blob: https://abclva.leodition.com.br; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://abclva.leodition.com.br; img-src 'self' blob: https://abclva.leodition.com.br; media-src 'self' blob: https://abclva.leodition.com.br; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="canonical" href="https://leodition.com.br/formandos/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Formandos 2026 | Leodition">
@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://leodition.com.br/formandos/hero.webp">
 <title>Formandos 2026 | Leodition</title>
 <meta name="description" content="Portal de fotos da formatura 2026 da Leodition.">
-<link rel="stylesheet" href="/formandos/style.css"><script type="module" src="/formandos/app.js"></script>
+<link rel="stylesheet" href="/formandos/style.css?v=20261210-1"><script type="module" src="/formandos/app.js?v=20261210-1"></script>
 </head>
 <body>
 <div class="shell">
@@ -26,25 +26,23 @@
 <div class="access-inner">
 <img class="mascot mascot-welcome" src="/formandos/leozinho.webp" alt="Leozinho"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
 <h2 id="accessTitle">Encontre suas fotos</h2>
-<p>Escolha sua turma para ver as fotos e baixar o álbum completo.</p>
-<form id="accessForm">
-<fieldset><legend>Sua turma</legend><div class="choices">
-<label><input type="radio" name="turma" value="91" required><span>Turma 91<small>29 alunos</small></span></label>
-<label><input type="radio" name="turma" value="92"><span>Turma 92<small>31 alunos</small></span></label>
-<label><input type="radio" name="turma" value="93"><span>Turma 93<small>24 alunos</small></span></label>
-</div></fieldset>
-<button class="primary">Ver fotos da turma</button>
+<p>Escolha sua turma e encontre seu nome para abrir suas imagens.</p>
+<div class="class-choices" aria-label="Escolha sua turma">
+<button type="button" data-class="91" class="class-button">Turma 91<small>29 alunos</small></button>
+<button type="button" data-class="92" class="class-button">Turma 92<small>31 alunos</small></button>
+<button type="button" data-class="93" class="class-button">Turma 93<small>24 alunos</small></button>
+</div>
 <p class="message" id="message" role="alert"></p>
-</form>
-<button id="extrasButton" class="secondary extras-button" type="button">Ver galeria extra</button>
+<button id="extrasButton" class="secondary extras-button" type="button">Edições extras e bastidores</button>
 </div>
 </section>
 </div>
 <section id="gallery" class="workspace" hidden></section>
 </main>
-<footer><span>© 2026 Leodition Marketing Play</span><a class="signature" href="/">Conheça a Leodition</a><a href="https://abclva.leodition.com.br/formandos/admin">Área administrativa</a></footer>
+<footer><span>© 2026 Leodition Marketing Play</span><a class="signature" href="/">Leodition</a><a href="https://abclva.leodition.com.br/formandos/admin">Área administrativa</a></footer>
 </div>
 <dialog id="loading" aria-labelledby="loadingText"><img src="/formandos/logo.webp" alt="Leodition"><img class="mascot mascot-loading" src="/formandos/leozinho.webp" alt=""><div class="progress"></div><p id="loadingText">Carregando fotos…</p></dialog>
 <dialog id="lightbox" aria-label="Visualização da foto"><button aria-label="Fechar foto">×</button><img alt=""></dialog>
 </body>
 </html>
+
