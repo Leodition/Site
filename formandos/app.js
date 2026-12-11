@@ -30,6 +30,24 @@ lightbox.querySelector('button').onclick = goBack;
 lightbox.addEventListener('cancel', event => { event.preventDefault(); goBack(); });
 loading.addEventListener('cancel', event => event.preventDefault());
 
+
+function metricId() {
+  return globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-portal';
+}
+function trackMetric(tipo,turma) {
+  try {
+    fetch(api + '/eventos',{method:'POST',credentials:'omit',keepalive:true,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({id:metricId(),tipo,...(turma?{turma}:{})})}).catch(()=>{});
+  } catch {}
+}
+function trackedDownloadPath(path) {
+  const [pathname,query=''] = path.split('?');
+  const params = new URLSearchParams(query);
+  params.set('download','1');
+  params.set('evento',metricId());
+  return pathname + '?' + params.toString();
+}
+
 async function request(path) {
   const response = await fetch(api + path, { credentials: 'omit', signal: AbortSignal.timeout(25000) });
   if (!response.ok) throw new Error((await response.json().catch(() => ({}))).erro || 'Não foi possível carregar. Tente novamente.');
@@ -39,7 +57,7 @@ async function downloadFile(path, filename, trigger, status) {
   trigger.disabled = true;
   status.textContent = '';
   try {
-    const url = URL.createObjectURL(await (await request(path)).blob());
+    const url = URL.createObjectURL(await (await request(trackedDownloadPath(path))).blob());
     const link = element('a');
     link.href = url;
     link.download = filename;
@@ -82,7 +100,7 @@ function zipControls(turma, photos, status, aluno) {
     const control = button(label, () => {
       const endpoint = path + (variant ? (aluno ? '&' : '?') + 'versao=' + variant : '');
       const link = element('a');
-      link.href = api + endpoint;
+      link.href = api + trackedDownloadPath(endpoint);
       document.body.append(link);
       link.click();
       link.remove();
@@ -185,6 +203,7 @@ function showClass() {
     video.src = api + '/galerias/' + turma + '/video';
     const link = element('a', 'Baixar vídeo da turma', 'secondary');
     link.href = video.src + '?download=1';
+    link.addEventListener('click',()=>{link.href = api + trackedDownloadPath('/galerias/' + turma + '/video');});
     section.append(element('summary', 'Assistir ao vídeo da turma'), video, link);
     section.addEventListener('toggle', () => { if (!section.open) video.pause(); });
     content.push(section);
@@ -259,7 +278,7 @@ function navigate(route,{replace=false}={}) {
   const state = {portal:historyMarker,depth:replace?depth:depth+1,route,
     scrollY:route.photo ? window.scrollY : 0,search:''};
   history[replace?'replaceState':'pushState'](state,'',routeURL(route));
-  return renderRoute(route,state);
+  return renderRoute(route,{...state,recordClass:route.screen === 'class'});
 }
 function goBack() {
   if (history.state?.portal === historyMarker && history.state.depth > 0) history.back();
@@ -292,6 +311,7 @@ async function renderRoute(route,state={}) {
       else showClass();
     }
     if (token !== navigationToken) return;
+    if (state.recordClass && ['class','student','all'].includes(route.screen)) trackMetric('turma',route.turma);
     if (route.screen === 'class' && state.search) {
       const search = gallery.querySelector('input[type="search"]');
       search.value = state.search;
@@ -332,4 +352,5 @@ let initialState = history.state?.portal === historyMarker ? history.state
   : {portal:historyMarker,depth:0,route:routeFromLocation(),scrollY:0};
 if (initialState.route.screen === 'extras') initialState = {...initialState,route:{screen:'home'}};
 history.replaceState(initialState,'',routeURL(initialState.route));
-renderRoute(initialState.route,initialState);
+trackMetric('visita');
+renderRoute(initialState.route,{...initialState,recordClass:!!initialState.route.turma});
